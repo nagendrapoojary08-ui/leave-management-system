@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Student Portal</h1>
+  </header>
+
+  <main>
+    <div class="student-box">
+      <h2 id="studentName">Welcome, Student</h2>
+
+      <!-- Reason for Leave -->
+      <div class="input-group">
+        <label for="reason">Reason for Leave</label>
+        <input type="text" id="reason" placeholder="Enter your reason">
+      </div>
+
+      <!-- Number of Days -->
+      <div class="input-group">
+        <label for="days">Number of Days</label>
+        <select id="days" size="3"> <!-- shows 3 options at once -->
+          <!-- Options 1 to 30 -->
+          <script>
+            for (let i = 1; i <= 30; i++) {
+              document.write(`<option value="${i}">${i}</option>`);
+            }
+          </script>
+        </select>
+      </div>
+
+      <!-- Calendar -->
+      <div class="input-group">
+        <label for="startDate">Start Date</label>
+        <input type="date" id="startDate">
+      </div>
+      <div class="input-group">
+        <label for="endDate">End Date</label>
+        <input type="date" id="endDate">
+      </div>
+
+      <!-- Real Time Clock (IST) -->
+      <div class="input-group">
+        <label>Current Time (IST):</label>
+        <p id="istTime"></p>
+      </div>
+
+      <!-- Apply Button -->
+      <button onclick="applyLeave()">Apply</button>
+      <p id="statusMsg" class="success"></p>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+<h3>Your Leave Requests</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Reason</th>
+      <th>Days</th>
+      <th>From</th>
+      <th>To</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="studentRequests"></tbody>
+</table>
+
+<script>
+  // Show student requests
+  const requests = JSON.parse(localStorage.getItem("leaveRequests")) || [];
+  const studentTable = document.getElementById("studentRequests");
+
+  if (requests.length === 0) {
+    studentTable.innerHTML = `<tr><td colspan="5">No leave requests yet.</td></tr>`;
+  } else {
+    requests.forEach(req => {
+      if (req.user === "Student") { // filter if needed
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${req.reason}</td>
+          <td>${req.days}</td>
+          <td>${req.startDate}</td>
+          <td>${req.endDate}</td>
+          <td>${req.status}</td>
+        `;
+        studentTable.appendChild(row);
+      }
+    });
+  }
+</script>
+<h3>Your Leave Requests</h3>
+<form id="studentForm">
+  <table>
+    <thead>
+      <tr>
+        <th>Select</th>
+        <th>Reason</th>
+        <th>Days</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="studentRequests"></tbody>
+  </table>
+
+  <!-- ✅ Delete button -->
+  <button type="button" id="deleteStudent" 
+    style="margin-top:15px; background:red; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">
+    Delete Selected
+  </button>
+</form>
+
+<script>
+  function loadStudentRequests() {
+    const requests = JSON.parse(localStorage.getItem("leaveRequests")) || [];
+    const studentTable = document.getElementById("studentRequests");
+    studentTable.innerHTML = "";
+
+    if (requests.length === 0) {
+      studentTable.innerHTML = `<tr><td colspan="6">No leave requests yet.</td></tr>`;
+    } else {
+      requests.forEach((req, index) => {
+        if (req.user === "Student") {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><input type="checkbox" data-index="${index}"></td>
+            <td>${req.reason}</td>
+            <td>${req.days}</td>
+            <td>${req.startDate}</td>
+            <td>${req.endDate}</td>
+            <td style="font-weight:bold; color:${req.status==='Approved'?'green':req.status==='Rejected'?'red':'black'}">
+              ${req.status}
+            </td>
+          `;
+          studentTable.appendChild(row);
+        }
+      });
+    }
+  }
+
+  // ✅ Delete selected requests
+  document.getElementById("deleteStudent").addEventListener("click", function() {
+    let requests = JSON.parse(localStorage.getItem("leaveRequests")) || [];
+    const checkboxes = document.querySelectorAll("#studentRequests input[type='checkbox']:checked");
+
+    if (checkboxes.length === 0) {
+      alert("Please select at least one request to delete.");
+      return;
+    }
+
+    // Remove selected requests
+    const indices = Array.from(checkboxes).map(cb => parseInt(cb.dataset.index));
+    requests = requests.filter((_, i) => !indices.includes(i));
+
+    localStorage.setItem("leaveRequests", JSON.stringify(requests));
+    loadStudentRequests();
+    alert("Selected requests deleted ✅");
+  });
+
+  loadStudentRequests();
+</script>
